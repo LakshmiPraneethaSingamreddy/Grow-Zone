@@ -1,0 +1,84 @@
+import { parseQuery } from "@/lib/query";
+import { geocode } from "@/lib/geocode";
+import { usdaZoneForZip, zoneFromMinF } from "@/lib/zone";
+import { doyToIso } from "@/lib/frost";
+import { getClimate } from "@/lib/climateCache";
+import { UpstreamError } from "@/lib/http";
+import { recommend, type Crop } from "@/lib/plan";
+import cropData from "@/data/crops.json";
+
+const crops = cropData as unknown as Crop[];
+
+export const dynamic = "force-dynamic";
+
+const fail = (status: number, error: string) => Response.json({ error }, { status });
+const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
+
+const NOT_US = "Please enter a US location. GrowZone covers the United States only.";
+const NOT_FOUND = "We couldn't find that place. Try a US ZIP code or a city like Boulder, CO.";
+
+export async function GET(request: Request) {
+  const q = new URL(request.url).searchParams.get("q") ?? "";
+  const parsed = parseQuery(q);
+  if (parsed.kind === "invalid") return fail(400, "Enter a valid US ZIP code or city");
+  if (parsed.kind === "not_us") return fail(404, NOT_US);
+
+  try {
+    let zip = "";
+    let city: string;
+    let state: string;
+    let lat: number;
+    let lon: number;
+    let usdaZone: string | null = null;
+
+    if (parsed.kind === "zip") {
+      // Ask both services at the same time.
+      const [zoneInfo, place] = await Promise.all([usdaZoneForZip(parsed.zip), geocode(parsed.zip)]);
+      if (!place) return fail(404, NOT_FOUND);
+      zip = parsed.zip;
+      city = place.city;
+      state = place.state;
+      usdaZone = zoneInfo?.zone ?? null;
+      // The ZIP's own coordinates are a little more exact than the city centre.
+      lat = zoneInfo?.lat ?? place.lat;
+      lon = zoneInfo?.lon ?? place.lon;
+    } else {
+      const place = await geocode(parsed.name, parsed.state);
+      if (!place) return fail(404, NOT_FOUND);
+      city = place.city;
+      state = place.state;
+      lat = place.lat;
+      lon = place.lon;
+      zip = place.zip ?? "";
+    }
+
+    // For a city search the zone lookup and the history download do not depend on
+    // each other, so run them at the same time.
+    const needZone = parsed.kind === "place" && zip !== "";
+    const [zoneForCity, climate] = await Promise.all([
+      needZone ? usdaZoneForZip(zip) : Promise.resolve(null),
+      getClimate(lat, lon),
+    ]);
+    if (zoneForCity) usdaZone = zoneForCity.zone;
+    const year = new Date().getUTCFullYear();
+    const lastSpring = climate.lastSpringDoy ? doyToIso(year, climate.lastSpringDoy) : null;
+    const firstFall = climate.firstFallDoy ? doyToIso(year, climate.firstFallDoy) : null;
+    const growingSeasonDays =
+      climate.lastSpringDoy && climate.firstFallDoy ? climate.firstFallDoy - climate.lastSpringDoy : 365;
+
+    const zone = usdaZone ?? zoneFromMinF(climate.avgAnnualMinF);
+    const frost = { lastSpring, firstFall, growingSeasonDays, frostFree: climate.frostFree };
+
+    return Response.json({
+      location: { zip, city, state, lat: round4(lat), lon: round4(lon) },
+      zone,
+      zoneSource: usdaZone ? "usda" : "estimated",
+      frost,
+      plants: recommend(crops, { zone, frost, today: new Date() }),
+    });
+  } catch (e) {
+    console.error("lookup failed:", e);
+    if (e instanceof UpstreamError) return fail(502, "The garden data service is temporarily unavailable");
+    return fail(500, "Something went wrong while loading your garden guide");
+  }
+}

@@ -21,3 +21,9 @@ create table if not exists natives_cache (
   fetched_at timestamptz not null default now(),
   primary key (state, zone)
 );
+
+create table if not exists climate_cache (
+  place_key text primary key,
+  payload jsonb not null,
+  fetched_at timestamptz not null default now()
+);

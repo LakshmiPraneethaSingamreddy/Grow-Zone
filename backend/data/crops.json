@@ -1,0 +1,233 @@
+[
+  {
+    "id": "tomato", "name": "Tomato", "scientificName": "Solanum lycopersicum",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 2, "to": 4 }, "frostFreePlant": { "from": 8, "to": 2 },
+    "daysToHarvest": 70, "yearsToFirstHarvest": null,
+    "notes": "Plant transplants deep, up to the first set of leaves. Needs full sun and steady watering. Cage or stake early.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/;https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "bell-pepper", "name": "Bell Pepper", "scientificName": "Capsicum annuum",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 2, "to": 4 }, "frostFreePlant": { "from": 8, "to": 2 },
+    "daysToHarvest": 75, "yearsToFirstHarvest": null,
+    "notes": "Peppers stall in cool soil, so wait until nights stay above about 55°F. Set out transplants, not seed.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/;https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "cucumber", "name": "Cucumber", "scientificName": "Cucumis sativus",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 2 }, "fallPlant": { "from": 9, "to": 2 }, "frostFreePlant": { "from": 2, "to": 4 },
+    "daysToHarvest": 55, "yearsToFirstHarvest": null,
+    "notes": "Sow seed directly in warm soil. Trellis the vines to save space and keep fruit clean.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "zucchini", "name": "Zucchini", "scientificName": "Cucurbita pepo",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 2 }, "fallPlant": { "from": 8, "to": 3 }, "frostFreePlant": { "from": 2, "to": 4 },
+    "daysToHarvest": 50, "yearsToFirstHarvest": null,
+    "notes": "Very productive, so one or two plants is plenty. Pick fruit small, around 6 to 8 inches long.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/;https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "green-bean", "name": "Bush Green Bean", "scientificName": "Phaseolus vulgaris",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 2 }, "fallPlant": { "from": 9, "to": 4 }, "frostFreePlant": { "from": 2, "to": 4 },
+    "daysToHarvest": 55, "yearsToFirstHarvest": null,
+    "notes": "Sow seed directly once the soil is warm. Bush types need no support. Pick often to keep plants producing.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "sweet-corn", "name": "Sweet Corn", "scientificName": "Zea mays",
+    "category": "vegetable", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 2 }, "frostFreePlant": { "from": 10, "to": 3},
+    "daysToHarvest": 75, "yearsToFirstHarvest": null,
+    "notes": "Plant in blocks of short rows instead of one long row so wind can pollinate the ears.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "lettuce", "name": "Leaf Lettuce", "scientificName": "Lactuca sativa",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -4, "to": -2 }, "fallPlant": { "from": -10, "to": -6 }, "frostFreePlant": { "from": 9, "to": 2 },
+    "daysToHarvest": 60, "yearsToFirstHarvest": null,
+    "notes": "Prefers cool weather and bolts in heat. Sow small batches every two weeks for a steady supply.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "kale", "name": "Kale", "scientificName": "Brassica oleracea var. sabellica",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -6, "to": -2 }, "fallPlant": { "from": -12, "to": -8 }, "frostFreePlant": { "from": 9, "to": 1 },
+    "daysToHarvest": 55, "yearsToFirstHarvest": null,
+    "notes": "Very cold hardy, and the flavor gets sweeter after a frost. Harvest the outer leaves first.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": false
+  },
+  {
+    "id": "carrot", "name": "Carrot", "scientificName": "Daucus carota subsp. sativus",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -2, "to": 0 }, "fallPlant": { "from": -12, "to": -10 }, "frostFreePlant": { "from": 9, "to": 3 },
+    "daysToHarvest": 70, "yearsToFirstHarvest": null,
+    "notes": "Sow seed directly in loose, stone-free soil. Keep the seed bed moist until seedlings sprout.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "radish", "name": "Radish", "scientificName": "Raphanus sativus",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -4, "to": -2 }, "fallPlant": { "from": -8, "to": -4 }, "frostFreePlant": { "from": 10, "to": 3 },
+    "daysToHarvest": 28, "yearsToFirstHarvest": null,
+    "notes": "One of the fastest crops, ready in about a month. Sow every week or two for steady harvests.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "pea", "name": "Garden Pea", "scientificName": "Pisum sativum",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -4, "to": -2 }, "frostFreePlant": { "from": 11, "to": 2 },
+    "daysToHarvest": 60, "yearsToFirstHarvest": null,
+    "notes": "Sow as soon as the soil can be worked. Peas stop producing once summer heat arrives.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/; https://ask.ifas.ufl.edu/publication/VH021/pdf", "verified": true
+  },
+  {
+    "id": "broccoli", "name": "Broccoli", "scientificName": "Brassica oleracea var. italica",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -4, "to": -2 }, "fallPlant": { "from": -14, "to": -10 }, "frostFreePlant": { "from": 10, "to": 1 },
+    "daysToHarvest": 70, "yearsToFirstHarvest": null,
+    "notes": "Set out transplants. Cut the main head, and side shoots will keep coming.", "source": "https://extension.colostate.edu/resource/vegetable-planting-guide/", "verified": true
+  },
+  {
+    "id": "garlic", "name": "Garlic", "scientificName": "Allium sativum",
+    "category": "vegetable", "lifecycle": "annual", "season": "cool", "minZone": 3, "maxZone": 9,
+    "fallPlant": { "from": 0, "to": 4 },
+    "daysToHarvest": 240, "yearsToFirstHarvest": null,
+    "notes": "Plant cloves pointed end up in fall, about 4 to 6 weeks before the ground freezes. Harvest the following summer. Mulch well in cold areas.", "source": "", "verified": false
+  },
+  {
+    "id": "strawberry", "name": "Strawberry", "scientificName": "Fragaria × ananassa",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 3, "maxZone": 10,
+    "springPlant": { "from": -4, "to": 0 }, "frostFreePlant": { "from": 10, "to": 11 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 1,
+    "notes": "Set crowns with the roots covered and the crown at soil level. Pinch off blooms the first year for stronger plants.", "source": "", "verified": false
+  },
+  {
+    "id": "blueberry", "name": "Blueberry", "scientificName": "Vaccinium corymbosum",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 4, "maxZone": 9,
+    "springPlant": { "from": -2, "to": 2 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 2,
+    "notes": "Needs acidic soil, around pH 4.5 to 5.5. Plant two or more varieties for bigger crops. Pick varieties that suit your zone.", "source": "", "verified": false
+  },
+  {
+    "id": "raspberry", "name": "Red Raspberry", "scientificName": "Rubus idaeus",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 3, "maxZone": 9,
+    "springPlant": { "from": -4, "to": 0 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 2,
+    "notes": "Plant in early spring and support the canes on a simple trellis. Prune out old canes after they fruit.", "source": "", "verified": false
+  },
+  {
+    "id": "apple-tree", "name": "Apple Tree", "scientificName": "Malus domestica",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 3, "maxZone": 8,
+    "springPlant": { "from": -6, "to": 0 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 4,
+    "notes": "Most apples need a second variety nearby for pollination. Dwarf trees fruit sooner than standard ones.", "source": "", "verified": false
+  },
+  {
+    "id": "peach-tree", "name": "Peach Tree", "scientificName": "Prunus persica",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 5, "maxZone": 9,
+    "springPlant": { "from": -6, "to": 0 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 3,
+    "notes": "Needs full sun and well-drained soil. Late frosts can kill the blossoms, so avoid low pockets where cold air settles.", "source": "", "verified": false
+  },
+  {
+    "id": "fig", "name": "Fig", "scientificName": "Ficus carica",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 7, "maxZone": 10,
+    "springPlant": { "from": 0, "to": 4 }, "frostFreePlant": { "from": 2, "to": 4 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 2,
+    "notes": "Choose a variety that suits your zone. In colder zones, protect young trees in winter.", "source": "", "verified": false
+  },
+  {
+    "id": "meyer-lemon", "name": "Meyer Lemon", "scientificName": "Citrus × meyeri",
+    "category": "fruit", "lifecycle": "perennial", "minZone": 9, "maxZone": 11,
+    "springPlant": { "from": 2, "to": 6 }, "frostFreePlant": { "from": 3, "to": 5 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 3,
+    "notes": "Needs full sun and fast-draining soil. Protect from hard frost.", "source": "", "verified": false
+  },
+  {
+    "id": "basil", "name": "Basil", "scientificName": "Ocimum basilicum",
+    "category": "herb", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 1, "to": 4 }, "frostFreePlant": { "from": 2, "to": 9 },
+    "daysToHarvest": 50, "yearsToFirstHarvest": null,
+    "notes": "Needs warm soil and full sun. Pinch off flower buds to keep the leaves coming.", "source": "", "verified": false
+  },
+  {
+    "id": "cilantro", "name": "Cilantro", "scientificName": "Coriandrum sativum",
+    "category": "herb", "lifecycle": "annual", "season": "cool",
+    "springPlant": { "from": -4, "to": 0 }, "fallPlant": { "from": -8, "to": -4 }, "frostFreePlant": { "from": 10, "to": 2 },
+    "daysToHarvest": 45, "yearsToFirstHarvest": null,
+    "notes": "Bolts quickly in heat. Sow small batches every few weeks.", "source": "", "verified": false
+  },
+  {
+    "id": "thyme", "name": "Garden Thyme", "scientificName": "Thymus vulgaris",
+    "category": "herb", "lifecycle": "perennial", "minZone": 5, "maxZone": 9,
+    "springPlant": { "from": -2, "to": 2 },
+    "daysToHarvest": 90, "yearsToFirstHarvest": null,
+    "notes": "Needs sharp drainage and full sun. Avoid overwatering established plants.", "source": "", "verified": false
+  },
+  {
+    "id": "rosemary", "name": "Rosemary", "scientificName": "Salvia rosmarinus",
+    "category": "herb", "lifecycle": "perennial", "minZone": 7, "maxZone": 10,
+    "springPlant": { "from": 0, "to": 4 }, "frostFreePlant": { "from": 10, "to": 4 },
+    "daysToHarvest": 90, "yearsToFirstHarvest": null,
+    "notes": "Loves heat and dry soil. In zone 7, choose a hardy variety and protect it in winter.", "source": "", "verified": false
+  },
+  {
+    "id": "mint", "name": "Mint", "scientificName": "Mentha spicata",
+    "category": "herb", "lifecycle": "perennial", "minZone": 3, "maxZone": 9,
+    "springPlant": { "from": -2, "to": 4 },
+    "daysToHarvest": 60, "yearsToFirstHarvest": null,
+    "notes": "Spreads fast, so grow it in a pot or a bed with edges. Harvest often.", "source": "", "verified": false
+  },
+  {
+    "id": "red-maple", "name": "Red Maple", "scientificName": "Acer rubrum",
+    "category": "tree", "lifecycle": "perennial", "minZone": 3, "maxZone": 9,
+    "springPlant": { "from": -4, "to": 0 }, "fallPlant": { "from": -10, "to": -6 },
+    "daysToHarvest": null, "yearsToFirstHarvest": null,
+    "notes": "Fast-growing shade tree with bright red fall color. Tolerates wet soil.", "source": "", "verified": false
+  },
+  {
+    "id": "eastern-redbud", "name": "Eastern Redbud", "scientificName": "Cercis canadensis",
+    "category": "tree", "lifecycle": "perennial", "minZone": 4, "maxZone": 9,
+    "springPlant": { "from": -4, "to": 0 }, "fallPlant": { "from": -10, "to": -6 },
+    "daysToHarvest": null, "yearsToFirstHarvest": null,
+    "notes": "Small tree covered in pink flowers before the leaves open. Does well in part shade.", "source": "", "verified": false
+  },
+  {
+    "id": "live-oak", "name": "Live Oak", "scientificName": "Quercus virginiana",
+    "category": "tree", "lifecycle": "perennial", "minZone": 8, "maxZone": 10,
+    "fallPlant": { "from": -10, "to": -4 }, "frostFreePlant": { "from": 10, "to": 2 },
+    "daysToHarvest": null, "yearsToFirstHarvest": null,
+    "notes": "Slow-growing, long-lived shade tree for the South. Needs lots of room.", "source": "", "verified": false
+  },
+  {
+    "id": "serviceberry", "name": "Serviceberry", "scientificName": "Amelanchier laevis",
+    "category": "tree", "lifecycle": "perennial", "minZone": 4, "maxZone": 8,
+    "springPlant": { "from": -4, "to": 0 }, "fallPlant": { "from": -10, "to": -6 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 3,
+    "notes": "Small tree with spring flowers, edible berries and good fall color. Birds love the fruit.", "source": "", "verified": false
+  },
+  {
+    "id": "zinnia", "name": "Zinnia", "scientificName": "Zinnia elegans",
+    "category": "flower", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 4 }, "frostFreePlant": { "from": 2, "to": 8 },
+    "daysToHarvest": 60, "yearsToFirstHarvest": null,
+    "notes": "Sow seed directly in full sun after frost. Cut flowers often to keep new blooms coming.", "source": "", "verified": false
+  },
+  {
+    "id": "sunflower", "name": "Sunflower", "scientificName": "Helianthus annuus",
+    "category": "flower", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 4 }, "frostFreePlant": { "from": 2, "to": 6 },
+    "daysToHarvest": 80, "yearsToFirstHarvest": null,
+    "notes": "Sow seed directly in full sun. Tall types may need staking in windy spots.", "source": "", "verified": false
+  },
+  {
+    "id": "marigold", "name": "Marigold", "scientificName": "Tagetes patula",
+    "category": "flower", "lifecycle": "annual", "season": "warm",
+    "springPlant": { "from": 0, "to": 4 }, "frostFreePlant": { "from": 2, "to": 9 },
+    "daysToHarvest": 50, "yearsToFirstHarvest": null,
+    "notes": "Easy from seed and tolerates heat well. Remove spent flowers to extend blooming.", "source": "", "verified": false
+  },
+  {
+    "id": "purple-coneflower", "name": "Purple Coneflower", "scientificName": "Echinacea purpurea",
+    "category": "flower", "lifecycle": "perennial", "minZone": 3, "maxZone": 9,
+    "springPlant": { "from": -4, "to": 0 }, "fallPlant": { "from": -10, "to": -6 },
+    "daysToHarvest": null, "yearsToFirstHarvest": 1,
+    "notes": "Tough prairie plant that draws bees and butterflies. Leave the seed heads for birds in winter.", "source": "", "verified": false
+  }
+]
