@@ -1,0 +1,10 @@
+{
+  "description": "Find vegetables, fruits, herbs, trees, flowers, and native plants suited to your US location, with planting windows, harvest timelines, and saved searches.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

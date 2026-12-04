@@ -1,0 +1,342 @@
+import type { HistoryResponse, LookupResponse, NativesResponse, Plant } from "./types";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "";
+// Mock data is off by default. Set VITE_USE_MOCK=true to demo the UI without the backend.
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public kind: "invalid" | "not-found" | "api" = "api",
+  ) {
+    super(message);
+  }
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const plants: Plant[] = [
+  {
+    id: "tomato",
+    name: "Tomato",
+    scientificName: "Solanum lycopersicum",
+    category: "vegetable",
+    plantingWindow: "2 weeks after last frost",
+    plantingStart: "2027-05-12",
+    plantingEnd: "2027-06-15",
+    daysToHarvest: 70,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "Needs full sun and warm soil. Plant deeply and provide a sturdy cage or trellis.",
+  },
+  {
+    id: "kale",
+    name: "Lacinato Kale",
+    scientificName: "Brassica oleracea var. palmifolia",
+    category: "vegetable",
+    plantingWindow: "4–6 weeks before last frost",
+    plantingStart: "2027-03-17",
+    plantingEnd: "2027-04-21",
+    daysToHarvest: 60,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "A cold-hardy leafy green. Harvest outside leaves first for a longer season.",
+  },
+  {
+    id: "pepper",
+    name: "Sweet Pepper",
+    scientificName: "Capsicum annuum",
+    category: "vegetable",
+    plantingWindow: "2–3 weeks after last frost",
+    plantingStart: "2027-05-14",
+    plantingEnd: "2027-06-05",
+    daysToHarvest: 75,
+    yearsToFirstHarvest: null,
+    plantNow: false,
+    notes: "Start indoors 8–10 weeks before transplanting. Wait for consistently warm nights.",
+  },
+  {
+    id: "strawberry",
+    name: "Strawberry",
+    scientificName: "Fragaria × ananassa",
+    category: "fruit",
+    plantingWindow: "Early spring, as soil becomes workable",
+    plantingStart: "2027-04-05",
+    plantingEnd: "2027-05-10",
+    daysToHarvest: 90,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "Choose a sunny, well-drained site and keep the crown just above soil level.",
+  },
+  {
+    id: "raspberry",
+    name: "Red Raspberry",
+    scientificName: "Rubus idaeus",
+    category: "fruit",
+    plantingWindow: "Early spring while dormant",
+    plantingStart: "2027-03-28",
+    plantingEnd: "2027-05-01",
+    daysToHarvest: 120,
+    yearsToFirstHarvest: null,
+    plantNow: false,
+    notes: "Give canes room to spread and support them with a simple wire trellis.",
+  },
+  {
+    id: "basil",
+    name: "Genovese Basil",
+    scientificName: "Ocimum basilicum",
+    category: "herb",
+    plantingWindow: "After soil warms above 50°F",
+    plantingStart: "2027-05-18",
+    plantingEnd: "2027-07-01",
+    daysToHarvest: 50,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "Pinch flower buds to encourage bushy growth and a longer leaf harvest.",
+  },
+  {
+    id: "thyme",
+    name: "Garden Thyme",
+    scientificName: "Thymus vulgaris",
+    category: "herb",
+    plantingWindow: "2–3 weeks before last frost",
+    plantingStart: "2027-04-07",
+    plantingEnd: "2027-05-15",
+    daysToHarvest: 90,
+    yearsToFirstHarvest: null,
+    plantNow: false,
+    notes: "Prefers lean, sharply drained soil. Avoid overwatering established plants.",
+  },
+  {
+    id: "honeycrisp",
+    name: "Honeycrisp Apple",
+    scientificName: "Malus domestica “Honeycrisp”",
+    category: "tree",
+    plantingWindow: "Early spring while tree is dormant",
+    plantingStart: "2027-03-25",
+    plantingEnd: "2027-05-05",
+    daysToHarvest: null,
+    yearsToFirstHarvest: 3,
+    plantNow: false,
+    notes: "Plant with a compatible pollinator nearby. Choose a disease-resistant rootstock.",
+  },
+  {
+    id: "serviceberry",
+    name: "Serviceberry",
+    scientificName: "Amelanchier laevis",
+    category: "tree",
+    plantingWindow: "Spring or early fall",
+    plantingStart: "2027-04-01",
+    plantingEnd: "2027-05-20",
+    daysToHarvest: null,
+    yearsToFirstHarvest: 2,
+    plantNow: true,
+    notes: "A compact four-season tree with edible berries and excellent wildlife value.",
+  },
+  {
+    id: "zinnia",
+    name: "Zinnia",
+    scientificName: "Zinnia elegans",
+    category: "flower",
+    plantingWindow: "After all danger of frost",
+    plantingStart: "2027-05-12",
+    plantingEnd: "2027-07-01",
+    daysToHarvest: 60,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "Direct sow in full sun. Cut flowers often to encourage continuous blooms.",
+  },
+  {
+    id: "peony",
+    name: "Garden Peony",
+    scientificName: "Paeonia lactiflora",
+    category: "flower",
+    plantingWindow: "Early fall, 6 weeks before freeze",
+    plantingStart: "2027-09-01",
+    plantingEnd: "2027-10-05",
+    daysToHarvest: 365,
+    yearsToFirstHarvest: null,
+    plantNow: false,
+    notes: "Plant eyes no more than two inches deep. Peonies prefer not to be moved.",
+  },
+  {
+    id: "carrot",
+    name: "Nantes Carrot",
+    scientificName: "Daucus carota subsp. sativus",
+    category: "vegetable",
+    plantingWindow: "3–5 weeks before last frost",
+    plantingStart: "2027-03-24",
+    plantingEnd: "2027-05-12",
+    daysToHarvest: 65,
+    yearsToFirstHarvest: null,
+    plantNow: true,
+    notes: "Direct sow into loose, stone-free soil and keep the seed bed evenly moist.",
+  },
+];
+
+const locationVariants: Record<string, Pick<LookupResponse, "location" | "zone" | "frost">> = {
+  default: {
+    location: { zip: "55401", city: "Minneapolis", state: "MN", lat: 44.98, lon: -93.27 },
+    zone: "4b",
+    frost: { lastSpring: "2027-04-28", firstFall: "2027-10-28", growingSeasonDays: 183, frostFree: false },
+  },
+  boulder: {
+    location: { zip: "80302", city: "Boulder", state: "CO", lat: 40.02, lon: -105.27 },
+    zone: "6a",
+    frost: { lastSpring: "2027-05-04", firstFall: "2027-10-07", growingSeasonDays: 156, frostFree: false },
+  },
+  portland: {
+    location: { zip: "97205", city: "Portland", state: "OR", lat: 45.52, lon: -122.68 },
+    zone: "8b",
+    frost: { lastSpring: "2027-03-15", firstFall: "2027-11-15", growingSeasonDays: 245, frostFree: false },
+  },
+};
+
+async function request<T>(path: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`);
+  } catch {
+    throw new ApiError("Can't reach the GrowZone server. Check your connection and try again.");
+  }
+  if (!response.ok) {
+    // The backend sends { error: "..." } with a friendly message. Prefer it.
+    let serverMessage: string | undefined;
+    try {
+      serverMessage = ((await response.json()) as { error?: string }).error;
+    } catch {
+      // not JSON (for example an HTML error page), use the defaults below
+    }
+    if (response.status === 400)
+      throw new ApiError(serverMessage ?? "Enter a valid US ZIP code or city", "invalid");
+    if (response.status === 404)
+      throw new ApiError(serverMessage ?? "We couldn’t find that US location", "not-found");
+    throw new ApiError(serverMessage ?? "Something went wrong while loading your garden guide");
+  }
+  return response.json() as Promise<T>;
+}
+
+export async function lookupLocation(query: string): Promise<LookupResponse> {
+  const clean = query.trim();
+  if (!USE_MOCK) return request(`/api/lookup?q=${encodeURIComponent(clean)}`);
+  await wait(700);
+  if (!clean || (/^\d+$/.test(clean) && !/^\d{5}$/.test(clean))) {
+    throw new ApiError("Enter a valid US ZIP code or city", "invalid");
+  }
+  if (/london|paris|toronto|canada|uk/i.test(clean)) {
+    throw new ApiError("We couldn’t find that location in the United States", "not-found");
+  }
+  if (/error/i.test(clean))
+    throw new ApiError("The garden data service is temporarily unavailable");
+
+  const key = /boulder|80302/i.test(clean)
+    ? "boulder"
+    : /portland|97205/i.test(clean)
+      ? "portland"
+      : "default";
+  return { ...locationVariants[key], plants };
+}
+
+export async function getNativePlants(state: string, zone: string): Promise<NativesResponse> {
+  if (!USE_MOCK) {
+    return request(
+      `/api/natives?state=${encodeURIComponent(state)}&zone=${encodeURIComponent(zone)}`,
+    );
+  }
+  await wait(1300);
+  return {
+    natives: [
+      {
+        id: "butterfly-weed",
+        name: "Butterfly Weed",
+        scientificName: "Asclepias tuberosa",
+        category: "native",
+        type: "wildflower",
+        bloomSeason: "Early to late summer",
+        notes:
+          "A drought-tolerant milkweed that supports monarch caterpillars and native pollinators.",
+      },
+      {
+        id: "little-bluestem",
+        name: "Little Bluestem",
+        scientificName: "Schizachyrium scoparium",
+        category: "native",
+        type: "grass",
+        bloomSeason: "Late summer",
+        notes: "A clumping prairie grass with copper fall color and excellent winter structure.",
+      },
+      {
+        id: "wild-bergamot",
+        name: "Wild Bergamot",
+        scientificName: "Monarda fistulosa",
+        category: "native",
+        type: "wildflower",
+        bloomSeason: "Mid to late summer",
+        notes:
+          "Lavender blooms attract bees and butterflies. Thrives in average, well-drained soil.",
+      },
+      {
+        id: "ninebark",
+        name: "Common Ninebark",
+        scientificName: "Physocarpus opulifolius",
+        category: "native",
+        type: "shrub",
+        bloomSeason: "Late spring",
+        notes:
+          "A durable flowering shrub with peeling bark, seed heads, and strong wildlife value.",
+      },
+      {
+        id: "red-oak",
+        name: "Northern Red Oak",
+        scientificName: "Quercus rubra",
+        category: "native",
+        type: "tree",
+        bloomSeason: "Spring",
+        notes: "A long-lived canopy tree supporting hundreds of species of moths and butterflies.",
+      },
+      {
+        id: "new-england-aster",
+        name: "New England Aster",
+        scientificName: "Symphyotrichum novae-angliae",
+        category: "native",
+        type: "wildflower",
+        bloomSeason: "Late summer to fall",
+        notes:
+          "Vivid purple flowers provide critical late-season nectar for migrating pollinators.",
+      },
+    ],
+  };
+}
+
+export async function getHistory(sessionId: string): Promise<HistoryResponse> {
+  if (!USE_MOCK) return request(`/api/history?sessionId=${encodeURIComponent(sessionId)}`);
+  await wait(250);
+  return {
+    searches: [
+      {
+        id: "sample-1",
+        query: "55401",
+        city: "Minneapolis",
+        state: "MN",
+        zone: "4b",
+        createdAt: "2026-12-03T10:15:00Z",
+      },
+      {
+        id: "sample-2",
+        query: "Boulder, CO",
+        city: "Boulder",
+        state: "CO",
+        zone: "6a",
+        createdAt: "2026-11-20T14:30:00Z",
+      },
+      {
+        id: "sample-3",
+        query: "Portland, OR",
+        city: "Portland",
+        state: "OR",
+        zone: "8b",
+        createdAt: "2026-10-11T09:00:00Z",
+      },
+    ],
+  };
+}

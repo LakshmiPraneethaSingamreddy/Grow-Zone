@@ -1,5 +1,5 @@
 import { parseQuery } from "@/lib/query";
-import { geocode } from "@/lib/geocode";
+import { geocode, geocodeZip } from "@/lib/geocode";
 import { usdaZoneForZip, zoneFromMinF } from "@/lib/zone";
 import { doyToIso } from "@/lib/frost";
 import { getClimate } from "@/lib/climateCache";
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 
     if (parsed.kind === "zip") {
       // Ask both services at the same time.
-      const [zoneInfo, place] = await Promise.all([usdaZoneForZip(parsed.zip), geocode(parsed.zip)]);
+      const [zoneInfo, place] = await Promise.all([usdaZoneForZip(parsed.zip), geocodeZip(parsed.zip)]);
       if (!place) return fail(404, NOT_FOUND);
       zip = parsed.zip;
       city = place.city;

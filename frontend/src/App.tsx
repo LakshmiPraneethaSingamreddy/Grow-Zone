@@ -1,0 +1,201 @@
+import { useEffect, useMemo, useState } from "react";
+import { ApiError, getHistory, getNativePlants, lookupLocation } from "./api";
+import type { DisplayPlant, HistoryItem, LookupResponse, NativePlant } from "./types";
+import { Filters, type CategoryFilter } from "./components/Filters";
+import { Footer } from "./components/Footer";
+import { Header } from "./components/Header";
+import { HistoryDrawer } from "./components/HistoryDrawer";
+import { LocationSummary } from "./components/LocationSummary";
+import { PlantCard } from "./components/PlantCard";
+import { PlantDetail } from "./components/PlantDetail";
+import { SearchHero } from "./components/SearchHero";
+import { EmptyState, ErrorState, PlantSkeletons } from "./components/States";
+
+const SESSION_KEY = "growzone-session-id";
+const HISTORY_KEY = "growzone-history";
+
+const getSessionId = () => {
+  let id = localStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(SESSION_KEY, id);
+  }
+  return id;
+};
+
+const storedHistory = (): HistoryItem[] => {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as HistoryItem[];
+  } catch {
+    return [];
+  }
+};
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [lastQuery, setLastQuery] = useState("55401");
+  const [result, setResult] = useState<LookupResponse | null>(null);
+  const [natives, setNatives] = useState<NativePlant[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>(storedHistory);
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [plantNow, setPlantNow] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [selected, setSelected] = useState<DisplayPlant | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [nativeLoading, setNativeLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getHistory(getSessionId())
+      .then(({ searches }) => {
+        if (!storedHistory().length) setHistory(searches);
+      })
+      .catch(() => undefined);
+    runSearch("55401", false);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  }, [history]);
+
+  async function runSearch(value: string, save = true) {
+    const clean = value.trim();
+    setLastQuery(clean);
+    setLoading(true);
+    setError(null);
+    setCategory("all");
+    setNatives([]);
+    try {
+      const data = await lookupLocation(clean);
+      setResult(data);
+      setQuery(clean);
+      if (save) {
+        const item: HistoryItem = {
+          id: crypto.randomUUID(),
+          query: clean,
+          city: data.location.city,
+          state: data.location.state,
+          zone: data.zone,
+          createdAt: new Date().toISOString(),
+        };
+        setHistory((current) =>
+          [
+            item,
+            ...current.filter((entry) => entry.city !== item.city || entry.state !== item.state),
+          ].slice(0, 12),
+        );
+      }
+      window.setTimeout(
+        () =>
+          document
+            .querySelector("#results")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        80,
+      );
+    } catch (caught) {
+      setResult(null);
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Something went wrong while loading your garden guide",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function selectCategory(value: CategoryFilter) {
+    setCategory(value);
+    if (value === "native" && result && natives.length === 0) {
+      setNativeLoading(true);
+      try {
+        const response = await getNativePlants(result.location.state, result.zone);
+        setNatives(response.natives);
+      } catch {
+        setError("Native plant recommendations are unavailable right now");
+      } finally {
+        setNativeLoading(false);
+      }
+    }
+  }
+
+  const visiblePlants = useMemo(() => {
+    if (!result) return [];
+    const source: DisplayPlant[] = category === "native" ? natives : result.plants;
+    return source.filter((plant) => {
+      const categoryMatch =
+        category === "all" || category === "native" || plant.category === category;
+      const nowMatch = !plantNow || ("plantNow" in plant && plant.plantNow);
+      const textMatch = `${plant.name} ${plant.scientificName}`
+        .toLowerCase()
+        .includes(filter.toLowerCase());
+      return categoryMatch && nowMatch && textMatch;
+    });
+  }, [result, natives, category, plantNow, filter]);
+
+  return (
+    <div className="min-h-screen bg-[#f8f7f0] text-[#203b2b]">
+      <Header onHistory={() => setHistoryOpen(true)} />
+      <main>
+        <SearchHero
+          query={query}
+          setQuery={setQuery}
+          onSearch={(value) => runSearch(value)}
+          loading={loading}
+          recent={history}
+        />
+        {error && (
+          <div className="px-5">
+            <ErrorState message={error} retry={() => runSearch(lastQuery)} />
+          </div>
+        )}
+        {loading ? (
+          <section className="mx-auto max-w-7xl px-5 pb-10 sm:px-8 lg:px-10">
+            <div className="h-44 animate-pulse rounded-[1.75rem] bg-[#dfe8dc]" />
+            <PlantSkeletons count={8} />
+          </section>
+        ) : (
+          result && (
+            <section id="results" className="scroll-mt-4 px-5 pb-6 sm:px-8 lg:px-10">
+              <div className="mx-auto max-w-7xl">
+                <LocationSummary data={result} />
+                <Filters
+                  category={category}
+                  onCategory={selectCategory}
+                  plantNow={plantNow}
+                  onPlantNow={setPlantNow}
+                  filter={filter}
+                  onFilter={setFilter}
+                />
+                {nativeLoading ? (
+                  <PlantSkeletons count={6} />
+                ) : visiblePlants.length ? (
+                  <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {visiblePlants.map((plant) => (
+                      <PlantCard key={plant.id} plant={plant} onClick={() => setSelected(plant)} />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState filtered={Boolean(filter || plantNow)} />
+                )}
+              </div>
+            </section>
+          )
+        )}
+      </main>
+      <Footer />
+      <PlantDetail plant={selected} onClose={() => setSelected(null)} />
+      <HistoryDrawer
+        open={historyOpen}
+        items={history}
+        onClose={() => setHistoryOpen(false)}
+        onSelect={(item) => {
+          setHistoryOpen(false);
+          runSearch(item.query);
+        }}
+        onClear={() => setHistory([])}
+      />
+    </div>
+  );
+}

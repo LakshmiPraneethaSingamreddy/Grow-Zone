@@ -33,3 +33,27 @@ export async function geocode(name: string, stateFilter?: string): Promise<Place
   }
   return null;
 }
+
+// ZIP lookup. Open-Meteo does not know every ZIP code, so ask it first and fall back
+// to Zippopotam.us (free, built on GeoNames data) when it comes back empty.
+type ZippoResponse = {
+  places?: {
+    "place name": string;
+    "state abbreviation": string;
+    latitude: string;
+    longitude: string;
+  }[];
+};
+
+export async function geocodeZip(zip: string): Promise<Place | null> {
+  const viaOpenMeteo = await geocode(zip);
+  if (viaOpenMeteo) return { ...viaOpenMeteo, zip };
+
+  const data = await fetchJson<ZippoResponse>(`https://api.zippopotam.us/us/${zip}`);
+  const p = data?.places?.[0];
+  if (!p) return null;
+  const lat = Number(p.latitude);
+  const lon = Number(p.longitude);
+  if (!p["state abbreviation"] || Number.isNaN(lat) || Number.isNaN(lon)) return null;
+  return { city: p["place name"], state: p["state abbreviation"], lat, lon, zip };
+}
