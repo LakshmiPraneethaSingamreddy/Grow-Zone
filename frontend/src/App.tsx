@@ -111,7 +111,7 @@ export default function App() {
 
   async function selectCategory(value: CategoryFilter) {
     setCategory(value);
-    if (value === "native" && result && natives.length === 0) {
+    if (value === "native" && result && natives.length === 0 && !nativeLoading) {
       setNativeLoading(true);
       try {
         const response = await getNativePlants(result.location.state, result.zone);
@@ -172,7 +172,7 @@ export default function App() {
                   filter={filter}
                   onFilter={setFilter}
                 />
-                {nativeLoading ? (
+                {nativeLoading && category === "native" ? (
                   <PlantSkeletons count={6} />
                 ) : visiblePlants.length ? (
                   <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
