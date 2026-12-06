@@ -2,6 +2,7 @@
 
 import { fetchJson } from "./http";
 import { stateAbbr } from "./states";
+import { GEOCODING_RESULT_LIMIT, OPEN_METEO_GEOCODING_URL, ZIP_LOOKUP_API_BASE_URL } from "./config";
 
 type OpenMeteoResult = {
   name: string;
@@ -21,8 +22,7 @@ export type Place = {
 
 export async function geocode(name: string, stateFilter?: string): Promise<Place | null> {
   const url =
-    "https://geocoding-api.open-meteo.com/v1/search" +
-    `?name=${encodeURIComponent(name)}&count=10&countryCode=US&language=en&format=json`;
+    `${OPEN_METEO_GEOCODING_URL}?name=${encodeURIComponent(name)}&count=${GEOCODING_RESULT_LIMIT}&countryCode=US&language=en&format=json`;
   const data = await fetchJson<{ results?: OpenMeteoResult[] }>(url);
 
   for (const r of data?.results ?? []) {
@@ -49,7 +49,7 @@ export async function geocodeZip(zip: string): Promise<Place | null> {
   const viaOpenMeteo = await geocode(zip);
   if (viaOpenMeteo) return { ...viaOpenMeteo, zip };
 
-  const data = await fetchJson<ZippoResponse>(`https://api.zippopotam.us/us/${zip}`);
+  const data = await fetchJson<ZippoResponse>(`${ZIP_LOOKUP_API_BASE_URL}${zip}`);
   const p = data?.places?.[0];
   if (!p) return null;
   const lat = Number(p.latitude);

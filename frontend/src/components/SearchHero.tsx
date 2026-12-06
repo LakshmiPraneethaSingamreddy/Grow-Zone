@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { RECENT_SEARCH_LIMIT } from "../config";
 import type { HistoryItem } from "../types";
 import { SearchIcon } from "./Icons";
 
@@ -58,7 +59,7 @@ export function SearchHero({ query, setQuery, onSearch, loading, recent }: Props
         {recent.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
             <span className="mr-1 text-[#77867b]">Recent:</span>
-            {recent.slice(0, 3).map((item) => (
+            {recent.slice(0, RECENT_SEARCH_LIMIT).map((item) => (
               <button
                 key={item.id}
                 onClick={() => onSearch(item.query)}

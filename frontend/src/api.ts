@@ -1,8 +1,14 @@
 import type { HistoryResponse, LookupResponse, NativesResponse, Plant } from "./types";
-
-const API_URL = import.meta.env.VITE_API_URL ?? "";
-// Mock data is off by default. Set VITE_USE_MOCK=true to demo the UI without the backend.
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+import {
+  API_BASE_URL,
+  API_HISTORY_PATH,
+  API_LOOKUP_PATH,
+  API_NATIVES_PATH,
+  MOCK_HISTORY_DELAY_MS,
+  MOCK_LOOKUP_DELAY_MS,
+  MOCK_NATIVES_DELAY_MS,
+  USE_MOCK,
+} from "./config";
 
 export class ApiError extends Error {
   constructor(
@@ -178,24 +184,39 @@ const locationVariants: Record<string, Pick<LookupResponse, "location" | "zone" 
   default: {
     location: { zip: "55401", city: "Minneapolis", state: "MN", lat: 44.98, lon: -93.27 },
     zone: "4b",
-    frost: { lastSpring: "2027-04-28", firstFall: "2027-10-28", growingSeasonDays: 183, frostFree: false },
+    frost: {
+      lastSpring: "2027-04-28",
+      firstFall: "2027-10-28",
+      growingSeasonDays: 183,
+      frostFree: false,
+    },
   },
   boulder: {
     location: { zip: "80302", city: "Boulder", state: "CO", lat: 40.02, lon: -105.27 },
     zone: "6a",
-    frost: { lastSpring: "2027-05-04", firstFall: "2027-10-07", growingSeasonDays: 156, frostFree: false },
+    frost: {
+      lastSpring: "2027-05-04",
+      firstFall: "2027-10-07",
+      growingSeasonDays: 156,
+      frostFree: false,
+    },
   },
   portland: {
     location: { zip: "97205", city: "Portland", state: "OR", lat: 45.52, lon: -122.68 },
     zone: "8b",
-    frost: { lastSpring: "2027-03-15", firstFall: "2027-11-15", growingSeasonDays: 245, frostFree: false },
+    frost: {
+      lastSpring: "2027-03-15",
+      firstFall: "2027-11-15",
+      growingSeasonDays: 245,
+      frostFree: false,
+    },
   },
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, init);
+    response = await fetch(`${API_BASE_URL}${path}`, init);
   } catch {
     throw new ApiError("Can't reach the GrowZone server. Check your connection and try again.");
   }
@@ -221,9 +242,9 @@ export async function lookupLocation(query: string, sessionId?: string): Promise
   const clean = query.trim();
   if (!USE_MOCK) {
     const session = sessionId ? `&sessionId=${encodeURIComponent(sessionId)}` : "";
-    return request(`/api/lookup?q=${encodeURIComponent(clean)}${session}`);
+    return request(`${API_LOOKUP_PATH}?q=${encodeURIComponent(clean)}${session}`);
   }
-  await wait(700);
+  await wait(MOCK_LOOKUP_DELAY_MS);
   if (!clean || (/^\d+$/.test(clean) && !/^\d{5}$/.test(clean))) {
     throw new ApiError("Enter a valid US ZIP code or city", "invalid");
   }
@@ -244,10 +265,10 @@ export async function lookupLocation(query: string, sessionId?: string): Promise
 export async function getNativePlants(state: string, zone: string): Promise<NativesResponse> {
   if (!USE_MOCK) {
     return request(
-      `/api/natives?state=${encodeURIComponent(state)}&zone=${encodeURIComponent(zone)}`,
+      `${API_NATIVES_PATH}?state=${encodeURIComponent(state)}&zone=${encodeURIComponent(zone)}`,
     );
   }
-  await wait(1300);
+  await wait(MOCK_NATIVES_DELAY_MS);
   return {
     natives: [
       {
@@ -313,8 +334,8 @@ export async function getNativePlants(state: string, zone: string): Promise<Nati
 }
 
 export async function getHistory(sessionId: string): Promise<HistoryResponse> {
-  if (!USE_MOCK) return request(`/api/history?sessionId=${encodeURIComponent(sessionId)}`);
-  await wait(250);
+  if (!USE_MOCK) return request(`${API_HISTORY_PATH}?sessionId=${encodeURIComponent(sessionId)}`);
+  await wait(MOCK_HISTORY_DELAY_MS);
   return {
     searches: [
       {
@@ -347,5 +368,7 @@ export async function getHistory(sessionId: string): Promise<HistoryResponse> {
 
 export async function clearHistory(sessionId: string): Promise<void> {
   if (USE_MOCK) return;
-  await request(`/api/history?sessionId=${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+  await request(`${API_HISTORY_PATH}?sessionId=${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
 }

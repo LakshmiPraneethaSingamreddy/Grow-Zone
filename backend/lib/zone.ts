@@ -1,6 +1,7 @@
 // USDA hardiness zone: looked up by ZIP code, with an estimate as a backup.
 
 import { fetchJson } from "./http";
+import { HARDINESS_ZONE_API_BASE_URL } from "./config";
 
 type PhzResponse = {
   zone: string; // e.g. "5a"
@@ -10,7 +11,7 @@ type PhzResponse = {
 
 // Returns null when phzmapi.org does not know the ZIP code (it answers 404).
 export async function usdaZoneForZip(zip: string) {
-  const d = await fetchJson<PhzResponse>(`https://phzmapi.org/${zip}.json`);
+  const d = await fetchJson<PhzResponse>(`${HARDINESS_ZONE_API_BASE_URL}${zip}.json`);
   if (!d) return null;
   return { zone: d.zone, lat: Number(d.coordinates.lat), lon: Number(d.coordinates.lon) };
 }

@@ -1,6 +1,7 @@
 // Turns whatever the user typed into something the rest of the code can use.
 
 import { stateAbbr } from "./states";
+import { MAX_QUERY_LENGTH } from "./config";
 
 export type ParsedQuery =
   | { kind: "zip"; zip: string }
@@ -21,7 +22,7 @@ function splitTrailingState(q: string): { name: string; state?: string } {
 
 export function parseQuery(input: string): ParsedQuery {
   const q = input.trim().replace(/\s+/g, " ");
-  if (!q || q.length > 80) return { kind: "invalid" };
+  if (!q || q.length > MAX_QUERY_LENGTH) return { kind: "invalid" };
 
   if (/^\d{5}(-\d{4})?$/.test(q)) return { kind: "zip", zip: q.slice(0, 5) };
   if (/\d/.test(q)) return { kind: "invalid" }; // digits that are not a 5-digit ZIP

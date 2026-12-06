@@ -1,6 +1,13 @@
 // Frost dates from about 10 years of daily lowest temperatures (Open-Meteo history).
 
 import { fetchJson, UpstreamError } from "./http";
+import {
+  CLIMATE_ARCHIVE_API_URL,
+  CLIMATE_API_COORDINATE_DECIMALS,
+  CLIMATE_HISTORY_YEARS,
+  CLIMATE_HTTP_TIMEOUT_MS,
+  CLIMATE_MIN_DAYS_PER_YEAR,
+} from "./config";
 
 export const FREEZE_F = 32; // a day counts as a frost day when the low is 32°F or colder
 
@@ -51,7 +58,7 @@ export function summarizeClimate(days: string[], minsF: (number | null)[]): Clim
     }
   });
 
-  const full = [...perYear.values()].filter((y) => y.n >= 300); // ignore partial years
+  const full = [...perYear.values()].filter((y) => y.n >= CLIMATE_MIN_DAYS_PER_YEAR); // ignore partial years
   if (full.length === 0) throw new UpstreamError("Not enough temperature history");
 
   const springs = full.map((y) => y.lastSpring).filter((v): v is number => v !== null);
@@ -70,13 +77,16 @@ export function summarizeClimate(days: string[], minsF: (number | null)[]): Clim
 // Downloads the last 10 full years of daily lows for a spot and summarizes them.
 export async function loadClimate(lat: number, lon: number): Promise<Climate> {
   const endYear = new Date().getUTCFullYear() - 1;
-  const startYear = endYear - 9;
+  const startYear = endYear - (CLIMATE_HISTORY_YEARS - 1);
   const url =
-    "https://archive-api.open-meteo.com/v1/archive" +
-    `?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
+    CLIMATE_ARCHIVE_API_URL +
+    `?latitude=${lat.toFixed(CLIMATE_API_COORDINATE_DECIMALS)}&longitude=${lon.toFixed(CLIMATE_API_COORDINATE_DECIMALS)}` +
     `&start_date=${startYear}-01-01&end_date=${endYear}-12-31` +
     "&daily=temperature_2m_min&temperature_unit=fahrenheit&timezone=auto";
-  const d = await fetchJson<{ daily?: { time: string[]; temperature_2m_min: (number | null)[] } }>(url, 15000);
+  const d = await fetchJson<{ daily?: { time: string[]; temperature_2m_min: (number | null)[] } }>(
+    url,
+    CLIMATE_HTTP_TIMEOUT_MS,
+  );
   if (!d?.daily) throw new UpstreamError("No temperature history for that location");
   return summarizeClimate(d.daily.time, d.daily.temperature_2m_min);
 }

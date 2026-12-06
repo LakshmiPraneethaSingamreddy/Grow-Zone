@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, clearHistory, getHistory, getNativePlants, lookupLocation } from "./api";
+import {
+  DEFAULT_LOCATION_QUERY,
+  HISTORY_LIMIT,
+  HISTORY_STORAGE_KEY,
+  RESULTS_SCROLL_DELAY_MS,
+  SESSION_STORAGE_KEY,
+} from "./config";
 import type { DisplayPlant, HistoryItem, LookupResponse, NativePlant } from "./types";
 import { Filters, type CategoryFilter } from "./components/Filters";
 import { Footer } from "./components/Footer";
@@ -11,21 +18,18 @@ import { PlantDetail } from "./components/PlantDetail";
 import { SearchHero } from "./components/SearchHero";
 import { EmptyState, ErrorState, PlantSkeletons } from "./components/States";
 
-const SESSION_KEY = "growzone-session-id";
-const HISTORY_KEY = "growzone-history";
-
 const getSessionId = () => {
-  let id = localStorage.getItem(SESSION_KEY);
+  let id = localStorage.getItem(SESSION_STORAGE_KEY);
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem(SESSION_KEY, id);
+    localStorage.setItem(SESSION_STORAGE_KEY, id);
   }
   return id;
 };
 
 const storedHistory = (): HistoryItem[] => {
   try {
-    return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as HistoryItem[];
+    return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) ?? "[]") as HistoryItem[];
   } catch {
     return [];
   }
@@ -33,7 +37,7 @@ const storedHistory = (): HistoryItem[] => {
 
 export default function App() {
   const [query, setQuery] = useState("");
-  const [lastQuery, setLastQuery] = useState("55401");
+  const [lastQuery, setLastQuery] = useState(DEFAULT_LOCATION_QUERY);
   const [result, setResult] = useState<LookupResponse | null>(null);
   const [natives, setNatives] = useState<NativePlant[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>(storedHistory);
@@ -51,11 +55,11 @@ export default function App() {
       // The server is the source of truth. If it can't be reached we keep the local copy.
       .then(({ searches }) => setHistory(searches))
       .catch(() => undefined);
-    runSearch("55401", false);
+    runSearch(DEFAULT_LOCATION_QUERY, false);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
   }, [history]);
 
   async function runSearch(value: string, save = true) {
@@ -83,7 +87,7 @@ export default function App() {
           [
             item,
             ...current.filter((entry) => entry.city !== item.city || entry.state !== item.state),
-          ].slice(0, 12),
+          ].slice(0, HISTORY_LIMIT),
         );
       }
       window.setTimeout(
@@ -91,7 +95,7 @@ export default function App() {
           document
             .querySelector("#results")
             ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        80,
+        RESULTS_SCROLL_DELAY_MS,
       );
     } catch (caught) {
       setResult(null);

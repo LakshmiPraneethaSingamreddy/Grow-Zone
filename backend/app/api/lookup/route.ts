@@ -6,6 +6,7 @@ import { getClimate } from "@/lib/climateCache";
 import { UpstreamError } from "@/lib/http";
 import { recommend, type Crop } from "@/lib/plan";
 import { SESSION_RE, saveSearch } from "@/lib/history";
+import { MAX_QUERY_LENGTH } from "@/lib/config";
 import cropData from "@/data/crops.json";
 
 const crops = cropData as unknown as Crop[];
@@ -77,7 +78,7 @@ export async function GET(request: Request) {
       try {
         await saveSearch({
           sessionId,
-          query: q.trim().slice(0, 80),
+          query: q.trim().slice(0, MAX_QUERY_LENGTH),
           city,
           state,
           zip,

@@ -1,6 +1,7 @@
 import { getSql } from "@/lib/db";
 import { nativesFor, type NativePlant } from "@/lib/flora";
 import { UpstreamError } from "@/lib/http";
+import { NATIVES_CACHE_DURATION_DAYS } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export async function GET(request: Request) {
     const sql = getSql();
     const rows = await sql`
       select payload from natives_cache
-      where state = ${state} and zone = ${zone} and fetched_at > now() - interval '30 days'`;
+      where state = ${state} and zone = ${zone}
+        and fetched_at > now() - (${NATIVES_CACHE_DURATION_DAYS} * interval '1 day')`;
     if (rows.length > 0) return Response.json({ natives: rows[0].payload as NativePlant[] });
   } catch (e) {
     console.error("natives cache read failed:", e);

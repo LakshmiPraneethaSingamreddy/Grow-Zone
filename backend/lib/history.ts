@@ -3,6 +3,7 @@
 // knows it can see that history, so it is never shown anywhere or shared.
 
 import { getSql } from "./db";
+import { HISTORY_LIMIT } from "./config";
 
 // Letters, digits, - and _ only, 8 to 64 long. A browser UUID fits.
 export const SESSION_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -46,7 +47,7 @@ export async function listHistory(sessionId: string): Promise<HistoryItem[]> {
       order by city, state, created_at desc
     ) latest
     order by created_at desc
-    limit 12`;
+    limit ${HISTORY_LIMIT}`;
   return rows.map((row) => ({
     id: String(row.id),
     query: String(row.query),

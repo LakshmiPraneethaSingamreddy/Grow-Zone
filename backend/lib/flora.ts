@@ -4,8 +4,21 @@
 // result, so a state and zone is only fetched once.
 
 import { UpstreamError } from "./http";
-
-const BASE = "https://api.floraapi.com";
+import {
+  API_USER_AGENT,
+  FLORA_API_BASE_URL,
+  FLORA_CANDIDATE_LIMIT,
+  FLORA_DESCRIPTION_MAX_LENGTH,
+  FLORA_FIRST_PAGE_OFFSET,
+  FLORA_HTTP_TIMEOUT_MS,
+  FLORA_MIN_IN_ZONE_RESULTS,
+  FLORA_PAGE_SIZE,
+  FLORA_RESULT_LIMIT,
+  FLORA_SAMPLE_OFFSETS,
+  FLORA_SAMPLE_PAGE_THRESHOLD,
+  FLORA_SEARCH_PATH,
+  FLORA_SPECIES_PATH_PREFIX,
+} from "./config";
 
 export type NativePlant = {
   id: string;
@@ -40,13 +53,13 @@ type Detail = SearchHit & {
 async function flora<T>(path: string, params: Record<string, string | number | boolean>): Promise<T | null> {
   const key = process.env.FLORA_API_KEY;
   if (!key) throw new UpstreamError("FLORA_API_KEY is not set");
-  const url = new URL(path, BASE);
+  const url = new URL(path, FLORA_API_BASE_URL);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
   let res: Response;
   try {
     res = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}`, "User-Agent": "growzone-hackathon" },
-      signal: AbortSignal.timeout(20000),
+      headers: { Authorization: `Bearer ${key}`, "User-Agent": API_USER_AGENT },
+      signal: AbortSignal.timeout(FLORA_HTTP_TIMEOUT_MS),
       cache: "no-store",
     });
   } catch {
@@ -93,24 +106,28 @@ export function spread<T>(items: T[], count: number): T[] {
 function firstSentence(text: string): string {
   const t = text.trim();
   const m = /^(.+?[.!?])(\s|$)/.exec(t);
-  return (m ? m[1] : t).slice(0, 220);
+  return (m ? m[1] : t).slice(0, FLORA_DESCRIPTION_MAX_LENGTH);
 }
 
 export async function nativesFor(state: string, zone: string): Promise<NativePlant[]> {
   // The same query that worked in testing: the state's natives, nothing extra.
   // Flora lists plants alphabetically, so one page only ever shows the start of the alphabet.
   // Take small pages from four different points in the list to get a real mix.
-  const PAGE = 8;
-  const first = await flora<SearchPage>("/v1/search", { state, native: true, limit: PAGE, offset: 0 });
+  const first = await flora<SearchPage>(FLORA_SEARCH_PATH, {
+    state,
+    native: true,
+    limit: FLORA_PAGE_SIZE,
+    offset: FLORA_FIRST_PAGE_OFFSET,
+  });
   const total = first?.total_count ?? 0;
   const pages: (SearchPage | null)[] = [first];
-  if (total > PAGE * 4) {
-    const span = total - PAGE;
-    const offsets = [0.3, 0.6, 0.85].map((f) => Math.floor(span * f));
+  if (total > FLORA_PAGE_SIZE * FLORA_SAMPLE_PAGE_THRESHOLD) {
+    const span = total - FLORA_PAGE_SIZE;
+    const offsets = FLORA_SAMPLE_OFFSETS.map((f) => Math.floor(span * f));
     pages.push(
       ...(await Promise.all(
         offsets.map((offset) =>
-          flora<SearchPage>("/v1/search", { state, native: true, limit: PAGE, offset }).catch(() => null),
+          flora<SearchPage>(FLORA_SEARCH_PATH, { state, native: true, limit: FLORA_PAGE_SIZE, offset }).catch(() => null),
         ),
       )),
     );
@@ -130,10 +147,12 @@ export async function nativesFor(state: string, zone: string): Promise<NativePla
       !r.invasive_alert,
   );
 
-  const picked = spread(candidates, 14);
+  const picked = spread(candidates, FLORA_CANDIDATE_LIMIT);
   const zoneNum = zoneValue(zone);
   const details = await Promise.all(
-    picked.map((p) => flora<Detail>(`/v1/species/${encodeURIComponent(p.usda_symbol!)}`, {}).catch(() => null)),
+    picked.map((p) =>
+      flora<Detail>(`${FLORA_SPECIES_PATH_PREFIX}${encodeURIComponent(p.usda_symbol!)}`, {}).catch(() => null),
+    ),
   );
 
   const toPlant = (d: Detail): NativePlant => {
@@ -160,5 +179,5 @@ export async function nativesFor(state: string, zone: string): Promise<NativePla
     (outside ? others : inZone).push(toPlant(d));
   }
   // If too few match the zone, top up with other natives of the state so the tab is never empty.
-  return [...inZone, ...(inZone.length < 6 ? others : [])].slice(0, 12);
+  return [...inZone, ...(inZone.length < FLORA_MIN_IN_ZONE_RESULTS ? others : [])].slice(0, FLORA_RESULT_LIMIT);
 }
