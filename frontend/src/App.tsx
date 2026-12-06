@@ -7,7 +7,13 @@ import {
   RESULTS_SCROLL_DELAY_MS,
   SESSION_STORAGE_KEY,
 } from "./config";
-import type { DisplayPlant, HistoryItem, LookupResponse, NativePlant } from "./types";
+import type {
+  DisplayPlant,
+  HistoryItem,
+  LookupResponse,
+  NativePlant,
+  PlaceSuggestion,
+} from "./types";
 import { Filters, type CategoryFilter } from "./components/Filters";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -38,6 +44,7 @@ const storedHistory = (): HistoryItem[] => {
 export default function App() {
   const [query, setQuery] = useState("");
   const [lastQuery, setLastQuery] = useState(DEFAULT_LOCATION_QUERY);
+  const [lastPlace, setLastPlace] = useState<PlaceSuggestion | undefined>();
   const [result, setResult] = useState<LookupResponse | null>(null);
   const [natives, setNatives] = useState<NativePlant[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>(storedHistory);
@@ -62,16 +69,17 @@ export default function App() {
     localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
   }, [history]);
 
-  async function runSearch(value: string, save = true) {
+  async function runSearch(value: string, save = true, place?: PlaceSuggestion) {
     const clean = value.trim();
     setLastQuery(clean);
+    setLastPlace(place);
     setLoading(true);
     setError(null);
     setCategory("all");
     setNatives([]);
     try {
       // Only real searches (not the automatic first load) are saved to history.
-      const data = await lookupLocation(clean, save ? getSessionId() : undefined);
+      const data = await lookupLocation(clean, save ? getSessionId() : undefined, place);
       setResult(data);
       setQuery(clean);
       if (save) {
@@ -80,6 +88,9 @@ export default function App() {
           query: clean,
           city: data.location.city,
           state: data.location.state,
+          zip: data.location.zip || undefined,
+          lat: data.location.lat,
+          lon: data.location.lon,
           zone: data.zone,
           createdAt: new Date().toISOString(),
         };
@@ -145,13 +156,13 @@ export default function App() {
         <SearchHero
           query={query}
           setQuery={setQuery}
-          onSearch={(value) => runSearch(value)}
+          onSearch={(value, place) => runSearch(value, true, place)}
           loading={loading}
           recent={history}
         />
         {error && (
           <div className="px-5">
-            <ErrorState message={error} retry={() => runSearch(lastQuery)} />
+            <ErrorState message={error} retry={() => runSearch(lastQuery, true, lastPlace)} />
           </div>
         )}
         {loading ? (
@@ -196,7 +207,18 @@ export default function App() {
         onClose={() => setHistoryOpen(false)}
         onSelect={(item) => {
           setHistoryOpen(false);
-          runSearch(item.query);
+          const place =
+            item.lat !== undefined && item.lon !== undefined
+              ? {
+                  id: 0,
+                  city: item.city,
+                  state: item.state,
+                  zip: item.zip,
+                  lat: item.lat,
+                  lon: item.lon,
+                }
+              : undefined;
+          runSearch(item.query, true, place);
         }}
         onClear={() => {
           setHistory([]);

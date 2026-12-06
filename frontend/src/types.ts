@@ -54,8 +54,21 @@ export interface HistoryItem {
   query: string;
   city: string;
   state: string;
+  zip?: string;
+  lat?: number;
+  lon?: number;
   zone: string;
   createdAt: string;
+}
+
+export interface PlaceSuggestion {
+  id: number;
+  city: string;
+  state: string;
+  county?: string;
+  zip?: string;
+  lat: number;
+  lon: number;
 }
 
 export interface HistoryResponse {

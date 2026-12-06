@@ -5,11 +5,23 @@ import { stateAbbr } from "./states";
 import { GEOCODING_RESULT_LIMIT, OPEN_METEO_GEOCODING_URL, ZIP_LOOKUP_API_BASE_URL } from "./config";
 
 type OpenMeteoResult = {
+  id: number;
   name: string;
   admin1?: string; // the state's full name, e.g. "Minnesota"
+  admin2?: string; // county or other second-level administrative area
   latitude: number;
   longitude: number;
   postcodes?: string[];
+};
+
+export type PlaceSuggestion = {
+  id: number;
+  city: string;
+  state: string;
+  county?: string;
+  lat: number;
+  lon: number;
+  zip?: string;
 };
 
 export type Place = {
@@ -20,18 +32,41 @@ export type Place = {
   zip?: string; // first ZIP code the service lists for the place
 };
 
-export async function geocode(name: string, stateFilter?: string): Promise<Place | null> {
+async function geocodingResults(name: string): Promise<OpenMeteoResult[]> {
   const url =
     `${OPEN_METEO_GEOCODING_URL}?name=${encodeURIComponent(name)}&count=${GEOCODING_RESULT_LIMIT}&countryCode=US&language=en&format=json`;
   const data = await fetchJson<{ results?: OpenMeteoResult[] }>(url);
+  return data?.results ?? [];
+}
 
-  for (const r of data?.results ?? []) {
+export async function geocode(name: string, stateFilter?: string): Promise<Place | null> {
+  for (const r of await geocodingResults(name)) {
     const state = r.admin1 ? stateAbbr(r.admin1) : undefined;
     if (!state) continue;
     if (stateFilter && state !== stateFilter) continue;
     return { city: r.name, state, lat: r.latitude, lon: r.longitude, zip: r.postcodes?.[0] };
   }
   return null;
+}
+
+export async function suggestPlaces(query: string): Promise<PlaceSuggestion[]> {
+  const seen = new Set<number>();
+  const suggestions: PlaceSuggestion[] = [];
+  for (const result of await geocodingResults(query)) {
+    const state = result.admin1 ? stateAbbr(result.admin1) : undefined;
+    if (!state || seen.has(result.id)) continue;
+    seen.add(result.id);
+    suggestions.push({
+      id: result.id,
+      city: result.name,
+      state,
+      county: result.admin2,
+      lat: result.latitude,
+      lon: result.longitude,
+      zip: result.postcodes?.[0],
+    });
+  }
+  return suggestions;
 }
 
 // ZIP lookup. Open-Meteo does not know every ZIP code, so ask it first and fall back

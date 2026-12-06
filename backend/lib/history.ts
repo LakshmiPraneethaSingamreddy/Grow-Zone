@@ -40,8 +40,8 @@ export async function saveSearch(r: SearchRecord): Promise<void> {
 export async function listHistory(sessionId: string): Promise<HistoryItem[]> {
   const sql = getSql();
   const rows = await sql`
-    select id, query, city, state, zone, created_at from (
-      select distinct on (city, state) id, query, city, state, zone, created_at
+    select id, query, city, state, zip, lat, lon, zone, created_at from (
+      select distinct on (city, state) id, query, city, state, zip, lat, lon, zone, created_at
       from searches
       where session_id = ${sessionId}
       order by city, state, created_at desc
@@ -53,6 +53,9 @@ export async function listHistory(sessionId: string): Promise<HistoryItem[]> {
     query: String(row.query),
     city: String(row.city),
     state: String(row.state),
+    zip: row.zip == null ? undefined : String(row.zip),
+    lat: row.lat == null ? undefined : Number(row.lat),
+    lon: row.lon == null ? undefined : Number(row.lon),
     zone: String(row.zone ?? ""),
     createdAt: new Date(row.created_at as string).toISOString(),
   }));

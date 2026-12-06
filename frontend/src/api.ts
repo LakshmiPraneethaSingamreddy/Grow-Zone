@@ -1,12 +1,20 @@
-import type { HistoryResponse, LookupResponse, NativesResponse, Plant } from "./types";
+import type {
+  HistoryResponse,
+  LookupResponse,
+  NativesResponse,
+  PlaceSuggestion,
+  Plant,
+} from "./types";
 import {
   API_BASE_URL,
   API_HISTORY_PATH,
   API_LOOKUP_PATH,
   API_NATIVES_PATH,
+  API_SUGGEST_PATH,
   MOCK_HISTORY_DELAY_MS,
   MOCK_LOOKUP_DELAY_MS,
   MOCK_NATIVES_DELAY_MS,
+  MIN_SUGGESTION_QUERY_LENGTH,
   USE_MOCK,
 } from "./config";
 
@@ -238,11 +246,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 // Pass sessionId to have the server save this search to the visitor's history.
-export async function lookupLocation(query: string, sessionId?: string): Promise<LookupResponse> {
+export async function lookupLocation(
+  query: string,
+  sessionId?: string,
+  place?: PlaceSuggestion,
+): Promise<LookupResponse> {
   const clean = query.trim();
   if (!USE_MOCK) {
-    const session = sessionId ? `&sessionId=${encodeURIComponent(sessionId)}` : "";
-    return request(`${API_LOOKUP_PATH}?q=${encodeURIComponent(clean)}${session}`);
+    const params = new URLSearchParams({ q: clean });
+    if (sessionId) params.set("sessionId", sessionId);
+    if (place) params.set("place", JSON.stringify(place));
+    return request(`${API_LOOKUP_PATH}?${params}`);
   }
   await wait(MOCK_LOOKUP_DELAY_MS);
   if (!clean || (/^\d+$/.test(clean) && !/^\d{5}$/.test(clean))) {
@@ -260,6 +274,33 @@ export async function lookupLocation(query: string, sessionId?: string): Promise
       ? "portland"
       : "default";
   return { ...locationVariants[key], plants };
+}
+
+export async function getPlaceSuggestions(
+  query: string,
+  signal?: AbortSignal,
+): Promise<PlaceSuggestion[]> {
+  const clean = query.trim();
+  if (clean.length < MIN_SUGGESTION_QUERY_LENGTH) return [];
+  if (USE_MOCK) {
+    return Object.values(locationVariants)
+      .map(({ location }, index) => ({
+        id: index + 1,
+        city: location.city,
+        state: location.state,
+        zip: location.zip,
+        lat: location.lat,
+        lon: location.lon,
+      }))
+      .filter((place) =>
+        `${place.city} ${place.state} ${place.zip}`.toLowerCase().includes(clean.toLowerCase()),
+      );
+  }
+  const response = await request<{ suggestions: PlaceSuggestion[] }>(
+    `${API_SUGGEST_PATH}?q=${encodeURIComponent(clean)}`,
+    { signal },
+  );
+  return response.suggestions;
 }
 
 export async function getNativePlants(state: string, zone: string): Promise<NativesResponse> {

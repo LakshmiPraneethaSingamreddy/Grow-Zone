@@ -12,6 +12,7 @@ export const DEFAULT_HTTP_TIMEOUT_MS = 8000; // Default timeout for upstream req
 export const CLIMATE_HTTP_TIMEOUT_MS = 15000; // Timeout for historical weather requests.
 export const FLORA_HTTP_TIMEOUT_MS = 20000; // Timeout for Flora API requests.
 export const GEOCODING_RESULT_LIMIT = 10; // Maximum place matches requested from Open-Meteo.
+export const MIN_SUGGESTION_QUERY_LENGTH = 2; // Minimum characters before searching place suggestions.
 export const MAX_QUERY_LENGTH = 80; // Maximum accepted and stored location-query length.
 export const HISTORY_LIMIT = 12; // Maximum number of distinct searches returned.
 export const NATIVES_CACHE_DURATION_DAYS = 30; // Lifetime of cached native plant results.
