@@ -26,6 +26,8 @@ type SearchHit = {
   invasive_alert?: boolean;
 };
 
+type SearchPage = { results?: SearchHit[]; total_count?: number };
+
 type Detail = SearchHit & {
   description?: string | null;
   bloom_months?: string[];
@@ -96,10 +98,30 @@ function firstSentence(text: string): string {
 
 export async function nativesFor(state: string, zone: string): Promise<NativePlant[]> {
   // The same query that worked in testing: the state's natives, nothing extra.
-  const search = await flora<{ results?: SearchHit[] }>("/v1/search", { state, native: true, limit: 20 });
+  // Flora lists plants alphabetically, so one page only ever shows the start of the alphabet.
+  // Take small pages from four different points in the list to get a real mix.
+  const PAGE = 8;
+  const first = await flora<SearchPage>("/v1/search", { state, native: true, limit: PAGE, offset: 0 });
+  const total = first?.total_count ?? 0;
+  const pages: (SearchPage | null)[] = [first];
+  if (total > PAGE * 4) {
+    const span = total - PAGE;
+    const offsets = [0.3, 0.6, 0.85].map((f) => Math.floor(span * f));
+    pages.push(
+      ...(await Promise.all(
+        offsets.map((offset) =>
+          flora<SearchPage>("/v1/search", { state, native: true, limit: PAGE, offset }).catch(() => null),
+        ),
+      )),
+    );
+  }
+  const seen = new Set<string>();
+  const results = pages
+    .flatMap((pg) => pg?.results ?? [])
+    .filter((r) => (r.usda_symbol && !seen.has(r.usda_symbol) ? (seen.add(r.usda_symbol), true) : false));
 
   // Keep real species only. Check the "Native" label ourselves, whatever the filter did.
-  const candidates = (search?.results ?? []).filter(
+  const candidates = results.filter(
     (r) =>
       r.taxonomic_rank === "species" &&
       r.nativity === "Native" &&
