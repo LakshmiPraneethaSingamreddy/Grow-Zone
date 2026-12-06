@@ -192,10 +192,10 @@ const locationVariants: Record<string, Pick<LookupResponse, "location" | "zone" 
   },
 };
 
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`);
+    response = await fetch(`${API_URL}${path}`, init);
   } catch {
     throw new ApiError("Can't reach the GrowZone server. Check your connection and try again.");
   }
@@ -216,9 +216,13 @@ async function request<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function lookupLocation(query: string): Promise<LookupResponse> {
+// Pass sessionId to have the server save this search to the visitor's history.
+export async function lookupLocation(query: string, sessionId?: string): Promise<LookupResponse> {
   const clean = query.trim();
-  if (!USE_MOCK) return request(`/api/lookup?q=${encodeURIComponent(clean)}`);
+  if (!USE_MOCK) {
+    const session = sessionId ? `&sessionId=${encodeURIComponent(sessionId)}` : "";
+    return request(`/api/lookup?q=${encodeURIComponent(clean)}${session}`);
+  }
   await wait(700);
   if (!clean || (/^\d+$/.test(clean) && !/^\d{5}$/.test(clean))) {
     throw new ApiError("Enter a valid US ZIP code or city", "invalid");
@@ -339,4 +343,9 @@ export async function getHistory(sessionId: string): Promise<HistoryResponse> {
       },
     ],
   };
+}
+
+export async function clearHistory(sessionId: string): Promise<void> {
+  if (USE_MOCK) return;
+  await request(`/api/history?sessionId=${encodeURIComponent(sessionId)}`, { method: "DELETE" });
 }

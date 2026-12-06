@@ -5,6 +5,7 @@ import { doyToIso } from "@/lib/frost";
 import { getClimate } from "@/lib/climateCache";
 import { UpstreamError } from "@/lib/http";
 import { recommend, type Crop } from "@/lib/plan";
+import { SESSION_RE, saveSearch } from "@/lib/history";
 import cropData from "@/data/crops.json";
 
 const crops = cropData as unknown as Crop[];
@@ -68,6 +69,26 @@ export async function GET(request: Request) {
 
     const zone = usdaZone ?? zoneFromMinF(climate.avgAnnualMinF);
     const frost = { lastSpring, firstFall, growingSeasonDays, frostFree: climate.frostFree };
+
+    // Remember this search for the visitor's history. Only when the browser sends a
+    // session id, and a database hiccup must never break the lookup itself.
+    const sessionId = new URL(request.url).searchParams.get("sessionId") ?? "";
+    if (SESSION_RE.test(sessionId)) {
+      try {
+        await saveSearch({
+          sessionId,
+          query: q.trim().slice(0, 80),
+          city,
+          state,
+          zip,
+          lat,
+          lon,
+          zone,
+        });
+      } catch (e) {
+        console.error("saving search failed:", e);
+      }
+    }
 
     return Response.json({
       location: { zip, city, state, lat: round4(lat), lon: round4(lon) },

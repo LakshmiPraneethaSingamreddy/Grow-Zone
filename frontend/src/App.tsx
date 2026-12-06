@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ApiError, getHistory, getNativePlants, lookupLocation } from "./api";
+import { ApiError, clearHistory, getHistory, getNativePlants, lookupLocation } from "./api";
 import type { DisplayPlant, HistoryItem, LookupResponse, NativePlant } from "./types";
 import { Filters, type CategoryFilter } from "./components/Filters";
 import { Footer } from "./components/Footer";
@@ -48,9 +48,8 @@ export default function App() {
 
   useEffect(() => {
     getHistory(getSessionId())
-      .then(({ searches }) => {
-        if (!storedHistory().length) setHistory(searches);
-      })
+      // The server is the source of truth. If it can't be reached we keep the local copy.
+      .then(({ searches }) => setHistory(searches))
       .catch(() => undefined);
     runSearch("55401", false);
   }, []);
@@ -67,7 +66,8 @@ export default function App() {
     setCategory("all");
     setNatives([]);
     try {
-      const data = await lookupLocation(clean);
+      // Only real searches (not the automatic first load) are saved to history.
+      const data = await lookupLocation(clean, save ? getSessionId() : undefined);
       setResult(data);
       setQuery(clean);
       if (save) {
@@ -194,7 +194,10 @@ export default function App() {
           setHistoryOpen(false);
           runSearch(item.query);
         }}
-        onClear={() => setHistory([])}
+        onClear={() => {
+          setHistory([]);
+          clearHistory(getSessionId()).catch(() => undefined);
+        }}
       />
     </div>
   );
