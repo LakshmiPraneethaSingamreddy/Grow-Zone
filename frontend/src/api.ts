@@ -4,13 +4,20 @@ import type {
   NativesResponse,
   PlaceSuggestion,
   Plant,
+  ChatContext,
+  ChatMessage,
 } from "./types";
 import {
   API_BASE_URL,
+  API_CHAT_PATH,
   API_HISTORY_PATH,
   API_LOOKUP_PATH,
   API_NATIVES_PATH,
   API_SUGGEST_PATH,
+  CHAT_MAX_CONTEXT_PLANTS,
+  CHAT_MAX_INPUT_CHARS,
+  CHAT_MAX_MESSAGES,
+  MOCK_CHAT_DELAY_MS,
   MOCK_HISTORY_DELAY_MS,
   MOCK_LOOKUP_DELAY_MS,
   MOCK_NATIVES_DELAY_MS,
@@ -372,6 +379,41 @@ export async function getNativePlants(state: string, zone: string): Promise<Nati
       },
     ],
   };
+}
+
+export async function sendChat(
+  messages: ChatMessage[],
+  context: ChatContext,
+  sessionId: string,
+): Promise<string> {
+  if (USE_MOCK) {
+    await wait(MOCK_CHAT_DELAY_MS);
+    const plant = context.selectedPlant;
+    return plant
+      ? `This is a demo response about ${plant.name}. Connect the backend to ask OpenAI for location-specific gardening advice.`
+      : `This is a demo response for ${context.location.city}, ${context.location.state}. Connect the backend to ask OpenAI for location-specific gardening advice.`;
+  }
+  const recentMessages: ChatMessage[] = [];
+  let inputLength = 0;
+  for (const message of messages.slice(-CHAT_MAX_MESSAGES).reverse()) {
+    if (inputLength + message.content.length > CHAT_MAX_INPUT_CHARS) break;
+    recentMessages.unshift(message);
+    inputLength += message.content.length;
+  }
+  if (recentMessages[0]?.role === "assistant") recentMessages.shift();
+  const response = await request<{ answer: string }>(API_CHAT_PATH, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sessionId,
+      messages: recentMessages,
+      context: {
+        ...context,
+        plants: context.plants.slice(0, CHAT_MAX_CONTEXT_PLANTS),
+      },
+    }),
+  });
+  return response.answer;
 }
 
 export async function getHistory(sessionId: string): Promise<HistoryResponse> {

@@ -76,3 +76,16 @@ export interface HistoryResponse {
 }
 
 export type DisplayPlant = Plant | NativePlant;
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatContext {
+  location: Pick<Location, "city" | "state">;
+  zone: string;
+  frost: LookupResponse["frost"];
+  plants: DisplayPlant[];
+  selectedPlant: DisplayPlant | null;
+}

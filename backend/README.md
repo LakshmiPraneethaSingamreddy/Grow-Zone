@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## GrowZone chat API
+
+`POST /api/chat` sends a bounded gardening conversation and location context to OpenAI and returns `{ "answer": "..." }`. Set `OPENAI_API_KEY` in the repository-root `.env` file; `next.config.ts` loads that file for the backend. The model defaults to `gpt-6-luna` in `lib/config.ts`. Keep the API key server-side; never expose it through a `VITE_*` variable. The backend requires Node.js 22 or newer.
+
+The JSON body contains a browser `sessionId`, `messages` (`user` and `assistant` roles), and `context` with `location` (`city`, `state`), `zone`, `frost` (`lastSpring`, `firstFall`, `growingSeasonDays`, `frostFree`), `plants`, and optional `selectedPlant`. Standard crop context is rebuilt from the server crop table using plant `id` and `category`; native plant summaries include `id`, `name`, `scientificName`, `category: "native"`, `type`, `bloomSeason`, and `notes`.
+
+The endpoint sends at most the last 10 messages, accepts at most 8,000 combined message characters and 24 visible plants, caps the request body at 24 KiB, requests no more than 500 response tokens, and limits each browser session to 20 requests per hour. Apply `db/migrations/001_chat_rate_limits.sql` once to the Postgres database before enabling chat. Do not rerun `db/schema.sql` to apply this migration; that file drops the existing search-history table.
+
 ## Getting Started
 
 First, run the development server:

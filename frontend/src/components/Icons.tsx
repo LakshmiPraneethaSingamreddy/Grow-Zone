@@ -26,6 +26,14 @@ export function SearchIcon(props: Props) {
     </svg>
   );
 }
+export function ChatIcon(props: Props) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...base} {...props}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z" />
+      <path d="M8 11h8M8 14.5h5" />
+    </svg>
+  );
+}
 export function HistoryIcon(props: Props) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...base} {...props}>
