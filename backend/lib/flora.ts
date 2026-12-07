@@ -25,9 +25,13 @@ export type NativePlant = {
   name: string;
   scientificName: string;
   category: "native";
-  type: "wildflower" | "shrub" | "tree" | "grass";
+  type: "wildflower" | "forb" | "shrub" | "tree" | "grass" | "aquatic";
   bloomSeason: string;
   notes: string;
+  habitats: string[];
+  hardinessZoneMin: string | null;
+  hardinessZoneMax: string | null;
+  zoneFit: "in-range" | "outside-range" | "unknown";
 };
 
 type SearchHit = {
@@ -89,9 +93,11 @@ export function bloomText(months: string[] | undefined, seasons: string[] | unde
 
 export function plantType(habits: string[] | undefined): NativePlant["type"] {
   const h = (habits ?? []).join(" ").toLowerCase();
+  if (/aquatic|submerged|floating|emergent/.test(h)) return "aquatic";
   if (/tree/.test(h)) return "tree";
   if (/shrub/.test(h)) return "shrub";
   if (/graminoid|grass|sedge|rush/.test(h)) return "grass";
+  if (/forb/.test(h)) return "forb";
   return "wildflower";
 }
 
@@ -156,7 +162,20 @@ export async function nativesFor(state: string, zone: string): Promise<NativePla
   );
 
   const toPlant = (d: Detail): NativePlant => {
-    const range = d.hardiness_zone_min && d.hardiness_zone_max ? ` Hardy in zones ${d.hardiness_zone_min} to ${d.hardiness_zone_max}.` : "";
+    const hardinessZoneMin = d.hardiness_zone_min ?? null;
+    const hardinessZoneMax = d.hardiness_zone_max ?? null;
+    const minZone = zoneValue(hardinessZoneMin);
+    const maxZone = zoneValue(hardinessZoneMax);
+    const zoneFit =
+      zoneNum === null || minZone === null || maxZone === null
+        ? "unknown"
+        : zoneNum >= minZone && zoneNum <= maxZone
+          ? "in-range"
+          : "outside-range";
+    const range =
+      hardinessZoneMin && hardinessZoneMax
+        ? ` Hardy in zones ${hardinessZoneMin} to ${hardinessZoneMax}.`
+        : "";
     return {
       id: `native-${d.usda_symbol!.toLowerCase()}`,
       name: d.common_names?.[0] ?? d.scientific_name,
@@ -165,18 +184,23 @@ export async function nativesFor(state: string, zone: string): Promise<NativePla
       type: plantType(d.plant_habits),
       bloomSeason: bloomText(d.bloom_months, d.flowering_seasons),
       notes: `${d.description ? firstSentence(d.description) : `Native to ${state}.`}${range}`,
+      habitats: (d.plant_habits ?? [])
+        .filter((habit) => typeof habit === "string")
+        .map((habit) => habit.slice(0, 80))
+        .slice(0, 8),
+      hardinessZoneMin,
+      hardinessZoneMax,
+      zoneFit,
     };
   };
 
   // Prefer plants whose listed hardiness range includes the user's zone.
   const inZone: NativePlant[] = [];
   const others: NativePlant[] = [];
-  for (const d of details) {
-    if (!d || !d.usda_symbol) continue;
-    const lo = zoneValue(d.hardiness_zone_min);
-    const hi = zoneValue(d.hardiness_zone_max);
-    const outside = zoneNum !== null && lo !== null && hi !== null && (zoneNum < lo || zoneNum > hi);
-    (outside ? others : inZone).push(toPlant(d));
+  for (const detail of details) {
+    if (!detail || !detail.usda_symbol) continue;
+    const plant = toPlant(detail);
+    (plant.zoneFit === "outside-range" ? others : inZone).push(plant);
   }
   // If too few match the zone, top up with other natives of the state so the tab is never empty.
   return [...inZone, ...(inZone.length < FLORA_MIN_IN_ZONE_RESULTS ? others : [])].slice(0, FLORA_RESULT_LIMIT);

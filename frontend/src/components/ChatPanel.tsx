@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { CHAT_MAX_MESSAGE_CHARS } from "../config";
 import type { ChatMessage } from "../types";
 import { CloseIcon, LeafIcon } from "./Icons";
@@ -16,6 +17,7 @@ interface Props {
 function MarkdownAnswer({ content }: { content: string }) {
   return (
     <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
       components={{
         p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
         ul: ({ children }) => (
@@ -58,6 +60,22 @@ function MarkdownAnswer({ content }: { content: string }) {
         ),
         pre: ({ children }) => (
           <pre className="my-3 overflow-x-auto rounded-lg bg-[#f0f3ed] p-3">{children}</pre>
+        ),
+        table: ({ children }) => (
+          <div className="my-3 max-w-full overflow-x-auto rounded-lg border border-[#e2e7df]">
+            <table className="min-w-full border-collapse text-left text-xs">{children}</table>
+          </div>
+        ),
+        thead: ({ children }) => <thead className="bg-[#f1f5ee]">{children}</thead>,
+        th: ({ children }) => (
+          <th className="border-b border-[#e2e7df] px-3 py-2 font-bold text-[#365541]">
+            {children}
+          </th>
+        ),
+        td: ({ children }) => (
+          <td className="border-b border-[#edf0eb] px-3 py-2 align-top text-[#4c6253]">
+            {children}
+          </td>
         ),
       }}
     >

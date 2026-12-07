@@ -6,6 +6,7 @@ export const API_SUGGEST_PATH = "/api/suggest"; // Place suggestion API route.
 export const API_NATIVES_PATH = "/api/natives"; // Native plant API route.
 export const API_HISTORY_PATH = "/api/history"; // Search history API route.
 export const API_CHAT_PATH = "/api/chat"; // Gardening chat API route.
+export const API_GARDEN_PLAN_PATH = "/api/garden-plan"; // One-shot garden planning API route.
 
 export const DEFAULT_LOCATION_QUERY = "55401"; // Location searched on initial page load.
 export const SESSION_STORAGE_KEY = "growzone-session-id"; // Browser key for the visitor session ID.
@@ -24,3 +25,4 @@ export const MOCK_LOOKUP_DELAY_MS = 700; // Simulated response delay for mock lo
 export const MOCK_NATIVES_DELAY_MS = 1300; // Simulated response delay for mock native plants.
 export const MOCK_HISTORY_DELAY_MS = 250; // Simulated response delay for mock history requests.
 export const MOCK_CHAT_DELAY_MS = 500; // Simulated response delay for chat requests.
+export const MOCK_PLAN_DELAY_MS = 700; // Simulated garden plan response delay.

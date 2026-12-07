@@ -13,7 +13,7 @@ The information exists, but it is scattered. Each tool we found covers one piece
 
 ## ⚡ What It Does
 
-Type in your ZIP code or city. GrowZone works out your growing zone and your local frost dates. You get tiles of plants that suit your area: vegetables, fruits, herbs, trees, flowers and native plants. Each tile shows the best time to plant and how long until harvest. A "Plant now" switch shows only what you can plant this month, your past searches are saved so you can come back to them, and Ask GrowZone answers gardening questions using your location and visible plants.
+Type in your ZIP code or city. GrowZone works out your growing zone and your local frost dates. You get tiles of plants that suit your area: vegetables, fruits, herbs, trees, flowers and native plants. Each tile shows the best time to plant and how long until harvest. A "Plant now" switch shows only what you can plant this month, your past searches are saved so you can come back to them, and Ask GrowZone answers gardening questions using your location, visible plants, and GrowZone's crop and native-plant data.
 
 _Screenshot or GIF coming once the app is connected to the backend._
 
@@ -83,7 +83,7 @@ Everything below is third-party or AI-assisted. We list it here so it is clear w
 
 - **Figma Make** generated the first version of the frontend UI from a prompt we wrote. We reviewed and changed that code.
 - **Claude (Anthropic)** was used as a planning and coding assistant during the sprint.
-- **OpenAI** powers Ask GrowZone. Chat answers are AI-generated and should be checked with your local extension office.
+- **OpenAI** powers Ask GrowZone and the one-shot garden planner. AI-generated answers and plans should be checked with your local extension office.
 - **Crop dataset:** the plant table (planting windows, days to harvest, zone ranges) is drafted with AI assistance and spot-checked against university extension sources. It is not a verified or authoritative reference. _(in progress)_
 
 ### Data sources and APIs

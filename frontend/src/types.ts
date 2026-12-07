@@ -27,9 +27,13 @@ export interface NativePlant {
   name: string;
   scientificName: string;
   category: "native";
-  type: "wildflower" | "shrub" | "tree" | "grass";
+  type: "wildflower" | "forb" | "shrub" | "tree" | "grass" | "aquatic";
   bloomSeason: string;
   notes: string;
+  habitats?: string[];
+  hardinessZoneMin?: string | null;
+  hardinessZoneMax?: string | null;
+  zoneFit?: "in-range" | "outside-range" | "unknown";
 }
 
 export interface LookupResponse {
@@ -88,4 +92,10 @@ export interface ChatContext {
   frost: LookupResponse["frost"];
   plants: DisplayPlant[];
   selectedPlant: DisplayPlant | null;
+}
+
+export interface GardenPlanContext {
+  location: Pick<Location, "city" | "state">;
+  zone: string;
+  frost: LookupResponse["frost"];
 }

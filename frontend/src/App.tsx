@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   clearHistory,
+  generateGardenPlan,
   getHistory,
   getNativePlants,
   lookupLocation,
@@ -25,6 +26,7 @@ import type {
 } from "./types";
 import { Filters, type CategoryFilter } from "./components/Filters";
 import { ChatPanel } from "./components/ChatPanel";
+import { GardenPlanPanel } from "./components/GardenPlanPanel";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { HistoryDrawer } from "./components/HistoryDrawer";
@@ -67,6 +69,11 @@ export default function App() {
   const [chatPlant, setChatPlant] = useState<DisplayPlant | null>(null);
   const [chatInitialPrompt, setChatInitialPrompt] = useState("");
   const [chatOpenToken, setChatOpenToken] = useState(0);
+  const [gardenPlanOpen, setGardenPlanOpen] = useState(false);
+  const [gardenPlanLoading, setGardenPlanLoading] = useState(false);
+  const [gardenPlan, setGardenPlan] = useState<string | null>(null);
+  const [gardenPlanError, setGardenPlanError] = useState<string | null>(null);
+  const gardenPlanRequestId = useRef(0);
   const [loading, setLoading] = useState(true);
   const [nativeLoading, setNativeLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +92,11 @@ export default function App() {
 
   async function runSearch(value: string, save = true, place?: PlaceSuggestion) {
     const clean = value.trim();
+    gardenPlanRequestId.current += 1;
+    setGardenPlanOpen(false);
+    setGardenPlanLoading(false);
+    setGardenPlan(null);
+    setGardenPlanError(null);
     setChatOpen(false);
     setChatPlant(null);
     setSelected(null);
@@ -195,6 +207,35 @@ export default function App() {
     );
   }
 
+  async function buildGardenPlan() {
+    if (!result) return;
+    const requestId = ++gardenPlanRequestId.current;
+    setGardenPlanOpen(true);
+    setGardenPlanLoading(true);
+    setGardenPlanError(null);
+    try {
+      const plan = await generateGardenPlan(
+        {
+          location: { city: result.location.city, state: result.location.state },
+          zone: result.zone,
+          frost: result.frost,
+        },
+        getSessionId(),
+      );
+      if (requestId === gardenPlanRequestId.current) setGardenPlan(plan);
+    } catch (caught) {
+      if (requestId === gardenPlanRequestId.current) {
+        setGardenPlanError(
+          caught instanceof ApiError
+            ? caught.message
+            : "Something went wrong while building your garden plan.",
+        );
+      }
+    } finally {
+      if (requestId === gardenPlanRequestId.current) setGardenPlanLoading(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#f8f7f0] text-[#203b2b]">
       <Header
@@ -224,7 +265,19 @@ export default function App() {
           result && (
             <section id="results" className="scroll-mt-4 px-5 pb-6 sm:px-8 lg:px-10">
               <div className="mx-auto max-w-7xl">
-                <LocationSummary data={result} />
+                <LocationSummary
+                  data={result}
+                  onBuildPlan={buildGardenPlan}
+                  planLoading={gardenPlanLoading}
+                />
+                <GardenPlanPanel
+                  open={gardenPlanOpen}
+                  loading={gardenPlanLoading}
+                  plan={gardenPlan}
+                  error={gardenPlanError}
+                  onClose={() => setGardenPlanOpen(false)}
+                  onRetry={buildGardenPlan}
+                />
                 <Filters
                   category={category}
                   onCategory={selectCategory}

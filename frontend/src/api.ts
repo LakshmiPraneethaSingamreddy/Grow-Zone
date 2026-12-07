@@ -6,11 +6,13 @@ import type {
   Plant,
   ChatContext,
   ChatMessage,
+  GardenPlanContext,
 } from "./types";
 import {
   API_BASE_URL,
   API_CHAT_PATH,
   API_HISTORY_PATH,
+  API_GARDEN_PLAN_PATH,
   API_LOOKUP_PATH,
   API_NATIVES_PATH,
   API_SUGGEST_PATH,
@@ -18,6 +20,7 @@ import {
   CHAT_MAX_INPUT_CHARS,
   CHAT_MAX_MESSAGES,
   MOCK_CHAT_DELAY_MS,
+  MOCK_PLAN_DELAY_MS,
   MOCK_HISTORY_DELAY_MS,
   MOCK_LOOKUP_DELAY_MS,
   MOCK_NATIVES_DELAY_MS,
@@ -414,6 +417,35 @@ export async function sendChat(
     }),
   });
   return response.answer;
+}
+
+export async function generateGardenPlan(
+  context: GardenPlanContext,
+  sessionId: string,
+): Promise<string> {
+  if (USE_MOCK) {
+    await wait(MOCK_PLAN_DELAY_MS);
+    return [
+      `## Your three-week garden plan for ${context.location.city}, ${context.location.state}`,
+      "",
+      "### Week 1",
+      "Check your beds for drainage, clear weeds, and gather supplies for crops whose planting window is open.",
+      "",
+      "### Week 2",
+      "Prepare the soil and start any recommended seeds indoors according to their packet instructions.",
+      "",
+      "### Week 3",
+      "Review the frost forecast before transplanting and keep notes on what you plant.",
+      "",
+      "This is a demo plan. Connect the backend to generate a schedule from GrowZone's local crop data.",
+    ].join("\n");
+  }
+  const response = await request<{ plan: string }>(API_GARDEN_PLAN_PATH, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionId, ...context }),
+  });
+  return response.plan;
 }
 
 export async function getHistory(sessionId: string): Promise<HistoryResponse> {

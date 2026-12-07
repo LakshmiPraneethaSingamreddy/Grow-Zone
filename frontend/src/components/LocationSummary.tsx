@@ -1,12 +1,18 @@
 import type { LookupResponse } from "../types";
-import { CalendarIcon, MapPinIcon } from "./Icons";
+import { CalendarIcon, MapPinIcon, SproutIcon } from "./Icons";
 
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(
     new Date(`${date}T00:00:00Z`),
   );
 
-export function LocationSummary({ data }: { data: LookupResponse }) {
+interface Props {
+  data: LookupResponse;
+  onBuildPlan: () => void;
+  planLoading: boolean;
+}
+
+export function LocationSummary({ data, onBuildPlan, planLoading }: Props) {
   return (
     <section className="relative overflow-hidden rounded-[1.75rem] bg-[#1d5b3d] px-6 py-7 text-white shadow-[0_16px_45px_rgba(28,73,48,.18)] sm:px-8 lg:flex lg:items-center lg:justify-between lg:px-10 lg:py-9">
       <div className="absolute -right-8 -top-20 size-64 rounded-full border-[35px] border-white/5" />
@@ -23,6 +29,15 @@ export function LocationSummary({ data }: { data: LookupResponse }) {
             {data.frost.frostFree ? "Year-round" : `${data.frost.growingSeasonDays} days`}
           </strong>
         </p>
+        <button
+          type="button"
+          onClick={onBuildPlan}
+          disabled={planLoading}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#f2c464] px-4 py-2.5 text-sm font-bold text-[#23412e] shadow-sm transition hover:bg-[#f7d27f] disabled:cursor-wait disabled:opacity-70"
+        >
+          <SproutIcon className="size-4" />
+          {planLoading ? "Building your plan…" : "Build my garden plan"}
+        </button>
       </div>
       <div className="relative mt-7 flex flex-wrap items-stretch gap-3 lg:mt-0 lg:justify-end">
         <div className="flex min-w-32 flex-col justify-center rounded-2xl bg-[#f2c464] px-5 py-3 text-[#23412e]">
