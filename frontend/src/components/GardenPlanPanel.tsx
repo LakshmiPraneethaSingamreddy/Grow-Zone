@@ -67,9 +67,13 @@ export function GardenPlanPanel({
           <div className="prose prose-sm mt-5 max-w-none text-[#294634] prose-headings:text-[#203b2b] prose-a:text-[#1f6b45] prose-strong:text-[#203b2b] prose-th:text-left">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{plan}</ReactMarkdown>
           </div>
-          <p className="mt-5 border-t border-[#e5ebe2] pt-4 text-xs text-[#667a6b]">
-            AI-generated. Check planting recommendations with your local extension office.
-          </p>
+          <div className="mt-5 border-t border-[#e5ebe2] pt-4 text-xs text-[#667a6b]">
+            <p className="mt-1">
+              We&apos;ve done our best to provide accurate planting dates based on general growing
+              guidelines. However, local weather, climate, and soil conditions can affect the ideal
+              planting time, so we recommend checking your local conditions before planting.
+            </p>
+          </div>
         </>
       ) : null}
     </section>
