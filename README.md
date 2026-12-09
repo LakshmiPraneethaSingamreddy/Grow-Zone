@@ -7,7 +7,7 @@ Built for **AI OpenBuild** by a solo student developer, December 3-7, 2026.
 | | |
 |---|---|
 | 🌐 **Live demo** | https://grow-zone-vcud.vercel.app/ |
-| 🎥 **Demo video** | |
+| 🎥 **Demo video** | https://youtu.be/_Qzw9k36VAY |
 | 💻 **Code** | https://github.com/LakshmiPraneethaSingamreddy/Grow-Zone |
 
 
@@ -300,4 +300,4 @@ GrowZone gives general guidance only. Frost dates are estimates, and microclimat
 
 ## 📄 License
 
-<!-- TODO: choose a license (MIT is a common choice for a hackathon project) and add a LICENSE file. -->
+MIT. See [LICENSE](LICENSE). The MIT license covers GrowZone's own code. The data sources, APIs and libraries listed above have their own terms.
